@@ -1,5 +1,5 @@
 import tkinter as tk
-from tkinter import messagebox
+from tkinter import messagebox, ttk
 import sqlite3
 
 # Criar o banco de dados e a tabela de clientes.
@@ -47,6 +47,33 @@ def salvar_cliente():
     limpar_formulario()
 
 
+def visualizar_clientes():
+    try:
+        cursor.execute("SELECT id, nome, email, telefone FROM clientes ORDER BY id")
+        clientes = cursor.fetchall()
+    except sqlite3.Error as erro:
+        messagebox.showerror("Erro", f"Não foi possível consultar os clientes: {erro}")
+        return
+
+    janela_visualizacao = tk.Toplevel(janela)
+    janela_visualizacao.title("Clientes Cadastrados")
+    janela_visualizacao.geometry("750x300")
+
+    colunas = ("ID", "Nome", "Email", "Telefone")
+    tree = ttk.Treeview(janela_visualizacao, columns=colunas, show="headings")
+    for coluna in colunas:
+        tree.heading(coluna, text=coluna)
+        tree.column(coluna, width=200 if coluna == "Email" else 160)
+    tree.column("ID", width=60, anchor="center")
+
+    barra = ttk.Scrollbar(janela_visualizacao, orient="vertical", command=tree.yview)
+    tree.configure(yscrollcommand=barra.set)
+    barra.pack(side=tk.RIGHT, fill=tk.Y)
+    tree.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
+    for cliente in clientes:
+        tree.insert("", tk.END, values=cliente)
+
+
 janela = tk.Tk()
 janela.title("Cadastro de Clientes")
 janela.resizable(False, False)
@@ -68,6 +95,7 @@ botoes = tk.Frame(janela)
 botoes.grid(row=3, column=0, columnspan=2, pady=10)
 tk.Button(botoes, text="Salvar", command=salvar_cliente).pack(side=tk.LEFT, padx=5)
 tk.Button(botoes, text="Limpar", command=limpar_formulario).pack(side=tk.LEFT, padx=5)
+tk.Button(botoes, text="Visualizar Clientes", command=visualizar_clientes).pack(side=tk.LEFT, padx=5)
 
 entry_nome.focus_set()
 try:
